@@ -2,9 +2,6 @@ package interpreter.repository;
 
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.RepoException;
-import interpreter.model.adt.MyDictionary;
-import interpreter.model.adt.MyList;
-import interpreter.model.adt.MyStack;
 import interpreter.model.prgState.ProgramState;
 import interpreter.model.stmt.IStmt;
 
@@ -16,32 +13,42 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Repo implements IRepo{
-    private List<ProgramState> savedProgramStates;
-    private ProgramState currentProgramState;
+    private List<List<ProgramState>> savedProgramStates;
+    private List<ProgramState> currentProgramStates;
     private final String logFilePath;
 
-    public Repo(ProgramState programState, String logFilePath) {
-        currentProgramState=programState;
+    public Repo(List< ProgramState> programStates, String logFilePath) {
+        currentProgramStates=programStates;
         this.logFilePath = logFilePath;
         savedProgramStates=new ArrayList<>();
     }
     public void updateState(ProgramState programState){
-        savedProgramStates.add(currentProgramState);
-        currentProgramState=programState;
+        savedProgramStates.get(programState.getId()).add(currentProgramStates.get(programState.getId()));
+        currentProgramStates.set(programState.getId(),programState);
     }
 
-    public ProgramState getProgramState() {
-        return currentProgramState;
+    public ProgramState getProgramState(int id) {
+        return currentProgramStates.get(id);
+    }
+
+    @Override
+    public List<ProgramState> getProgramList() {
+        return List.of();
+    }
+
+    @Override
+    public void setProgramList(List<ProgramState> prgList) {
+
     }
 
     @Override
     public void loadProgram(IStmt program) {
         savedProgramStates=new ArrayList<>();
         //creating a program state
-        currentProgramState=new ProgramState(program);
+        currentProgramStates=List.of(new ProgramState(program));
     }
     @Override
-    public void logProgramStateExec() throws MyException {
+    public void logProgramStateExec(ProgramState programState) throws MyException {
         try (var logFile = new PrintWriter(
                 new BufferedWriter(new FileWriter(logFilePath, true)))) { // append
             logFile.println(getProgramState().toLogString());
