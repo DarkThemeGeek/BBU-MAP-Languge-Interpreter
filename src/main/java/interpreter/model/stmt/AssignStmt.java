@@ -7,9 +7,11 @@ import interpreter.exceptions.VariableNotDefinedException;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 public record AssignStmt(String varName, IExp exp) implements IStmt {
         @Override
-        public ProgramState execute(ProgramState state)  throws MyException {
+        public Optional<ProgramState> execute(ProgramState state)  throws MyException {
 
             var symTable = state.getSymTable();
 
@@ -22,7 +24,7 @@ public record AssignStmt(String varName, IExp exp) implements IStmt {
                 throw new InvalidTypeException("declared type of variable " + varName
                         + " and type of the assigned expression do not match");
             symTable.add(varName, val);
-            return state;
+            return Optional.empty();
 
         }
         @Override public String toString() { return varName + " = " + exp; }

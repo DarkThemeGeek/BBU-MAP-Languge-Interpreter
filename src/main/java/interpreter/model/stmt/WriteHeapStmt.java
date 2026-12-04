@@ -6,9 +6,11 @@ import interpreter.model.prgState.ProgramState;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
+import java.util.Optional;
+
 public record WriteHeapStmt(String varName, IExp exp) implements IStmt { // S11
     @Override
-    public ProgramState execute(ProgramState state) throws MyException {
+    public Optional<ProgramState> execute(ProgramState state) throws MyException {
         var symTable = state.getSymTable();
         var heap= state.getHeap();
         if (!symTable.containsKey(varName))
@@ -23,7 +25,7 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt { // S11
                     + ", expected " + ref.locationType());
 
         heap.update(ref.address(),value);
-        return state;
+        return Optional.empty();
     }
     @Override public String toString() { return "writeHeap(" + varName + ", " + exp + ")"; }
 }

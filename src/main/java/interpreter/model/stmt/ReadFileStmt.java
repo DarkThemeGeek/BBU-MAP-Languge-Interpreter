@@ -7,11 +7,12 @@ import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 
 import java.io.IOException;
+import java.util.Optional;
 
 public record ReadFileStmt(IExp exp, String varName) implements IStmt {
 
     @Override
-    public ProgramState execute(ProgramState programState) throws MyException {
+    public Optional<ProgramState> execute(ProgramState programState) throws MyException {
         var symTable = programState.getSymTable();
         var fileTable = programState.getFileTable();
         if (!symTable.containsKey(varName)) {
@@ -43,6 +44,6 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
         }
 
 
-        return programState;
+        return Optional.empty();
     }
 }

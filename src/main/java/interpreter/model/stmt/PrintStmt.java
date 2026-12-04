@@ -6,10 +6,12 @@ import interpreter.model.adt.IList;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 public record PrintStmt(IExp exp) implements IStmt{
 
     @Override
-    public ProgramState execute(ProgramState programState) throws MyException {
+    public Optional<ProgramState> execute(ProgramState programState) throws MyException {
         IList<IValue> out = programState.getOut();
         IValue value = exp.eval(programState.getSymTable(), programState.getHeap());
 
@@ -17,7 +19,7 @@ public record PrintStmt(IExp exp) implements IStmt{
 
         System.out.println(">>> PRINT: " + value.toString());
 
-        return programState;
+        return Optional.empty();
     }
     public String toString() {
         return "print(" + exp.toString() + ")";
