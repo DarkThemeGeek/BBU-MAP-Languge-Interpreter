@@ -9,12 +9,15 @@ import java.util.Optional;
 public record ForkStmt(IStmt stmt) implements IStmt { // S14
     @Override
     public Optional<ProgramState> execute(ProgramState state) throws MyException {
-        ProgramState child = new ProgramState(new MyStack<>(),
-                state.getSymTable().copy(), // a copy: not shared
+        ProgramState child = new ProgramState(
+                state.getSymTable().copy(),
+                new MyStack<>(),
+                 // a copy: not shared
                 state.getOut(), // shared
+                stmt,
                 state.getFileTable(), // shared
-                state.getHeap(), // shared
-                stmt); // the program of the child
+                state.getHeap() // shared
+                ); // the program of the child
         return Optional.of(child);
     }
     @Override public String toString() { return "fork(" + stmt + ")"; }
