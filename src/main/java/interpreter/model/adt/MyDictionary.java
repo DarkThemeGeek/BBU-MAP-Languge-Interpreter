@@ -17,12 +17,12 @@ public class MyDictionary<TKey,TValue> implements  IDictionary<TKey,TValue>{
     }
 
     @Override
-    public Map<TKey, TValue> getMap() {
+    public synchronized Map<TKey, TValue> getMap() {
         return map;
     }
 
     @Override
-    public TValue get(TKey key) throws MyException {
+    public synchronized TValue get(TKey key) throws MyException {
         if (!map.containsKey(key)) {
             throw new NotAKeyException("Wrong key"+key);
         }
@@ -30,32 +30,32 @@ public class MyDictionary<TKey,TValue> implements  IDictionary<TKey,TValue>{
     }
 
     @Override
-    public void add(TKey key, TValue value) {
+    public synchronized void  add(TKey key, TValue value) {
             map.put(key,value);
     }
 
     @Override
-    public boolean containsKey(TKey key) {
+    public synchronized boolean  containsKey(TKey key) {
         return map.containsKey(key);
     }
 
     @Override
-    public void remove(TKey key) {
+    public synchronized void remove(TKey key) {
         map.remove(key);
     }
 
     @Override
-    public int size() {
+    public synchronized int size() {
         return map.size();
     }
 
     @Override
-    public boolean isEmpty() {
+    public synchronized boolean isEmpty() {
         return map.isEmpty();
     }
 
     @Override
-    public IDictionary<TKey,TValue> copy() {
+    public synchronized IDictionary<TKey,TValue> copy() {
         IDictionary<TKey, TValue> newDict = new MyDictionary<>();
         for (TKey key : map.keySet()) {
             newDict.add(key, map.get(key));
@@ -64,17 +64,17 @@ public class MyDictionary<TKey,TValue> implements  IDictionary<TKey,TValue>{
     }
 
     @Override
-    public Set<TKey> keySet() {
+    public synchronized Set<TKey> keySet() {
         return map.keySet();
     }
 
     @Override
-    public Map<TKey, TValue> toMap() {
+    public  synchronized Map<TKey, TValue> toMap() {
       return Map.copyOf(map);
     }
 
     @Override
-    public String toString() {
+    public synchronized String toString() {
         return map.toString();
     }
 }
