@@ -8,6 +8,7 @@ import java.util.List;
 
 public interface IRepo {
 
+    ProgramState getProgramState(int id);
     List<ProgramState> getProgramList();
     void setProgramList(List<ProgramState> prgList);
 
@@ -15,5 +16,5 @@ public interface IRepo {
     public void updateState(ProgramState programState);
     public void logProgramStateExec(ProgramState programState) throws MyException;
     public void logToConsole();
-    public List<ProgramState> getSavedProgramStates(List<ProgramState> savedProgramStates);
+    List<List<ProgramState>> getSavedProgramStates();
 }
