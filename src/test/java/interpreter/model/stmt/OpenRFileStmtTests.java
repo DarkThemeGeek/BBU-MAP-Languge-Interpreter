@@ -8,6 +8,8 @@ import interpreter.model.prgState.ProgramState;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -31,7 +33,7 @@ class OpenRFileStmtTests {
     }
 
     private ProgramState newState() {
-        return new ProgramState(new PrintStmt(new ValueExp(new StringValue(""))));
+        return new ProgramState(1, new PrintStmt(new ValueExp(new StringValue(""))));
     }
 
     @Test
@@ -39,9 +41,9 @@ class OpenRFileStmtTests {
         Path file = writeFile("input.txt", "42\n");
         ProgramState state = newState();
 
-        ProgramState result = new OpenRFileStmt(new ValueExp(new StringValue(file.toString()))).execute(state);
+        Optional<ProgramState> result = new OpenRFileStmt(new ValueExp(new StringValue(file.toString()))).execute(state);
 
-        assertSame(state, result);
+        assertTrue(result.isEmpty());
         assertTrue(state.getFileTable().containsKey(new StringValue(file.toString())));
         assertEquals(1, state.getFileTable().size());
     }

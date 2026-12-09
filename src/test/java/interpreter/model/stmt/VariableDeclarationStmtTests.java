@@ -16,6 +16,8 @@ import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import interpreter.exceptions.MyException;
 
@@ -42,8 +44,8 @@ class VariableDeclarationStmtTests {
         ProgramState state = new ProgramState(symTable, exeStack, out, new PrintStmt(new ValueExp(new IntValue(0))), new MyDictionary<StringValue, BufferedReader>(), new MyHeap());
         
         VariableDeclarationStmt declStmt = new VariableDeclarationStmt("x", new IntType());
-        ProgramState result = declStmt.execute(state);
-        assertNotNull(result);
+        Optional<ProgramState> result = declStmt.execute(state);
+        assertTrue(result.isEmpty());
         assertTrue(symTable.containsKey("x"));
     }
 

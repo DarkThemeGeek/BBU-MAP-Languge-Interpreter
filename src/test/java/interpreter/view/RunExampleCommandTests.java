@@ -14,6 +14,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,7 +23,7 @@ class RunExampleCommandTests {
     Path tempDir;
 
     private Controller controllerFor(ProgramState state) {
-        Repo repo = new Repo(state, tempDir.resolve("log.txt").toString());
+        Repo repo = new Repo(List.of(state), tempDir.resolve("log.txt").toString());
         return new Controller(repo, false);
     }
 
@@ -45,7 +46,7 @@ class RunExampleCommandTests {
 
         command.execute();
 
-        ProgramState state = controller.getRepo().getProgramState();
+        ProgramState state = controller.getRepo().getProgramList().get(0);
         assertEquals(1, state.getOut().size());
         assertEquals(2, ((IntValue) state.getOut().get(0)).val());
     }
@@ -58,7 +59,7 @@ class RunExampleCommandTests {
 
         String output = captureOutput(command::execute);
 
-        ProgramState state = controller.getRepo().getProgramState();
+        ProgramState state = controller.getRepo().getProgramList().get(0);
         assertEquals(1, state.getOut().size());
         assertTrue(output.contains("already been executed"));
     }

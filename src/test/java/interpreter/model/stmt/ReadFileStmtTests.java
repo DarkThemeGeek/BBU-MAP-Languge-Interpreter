@@ -9,6 +9,8 @@ import interpreter.model.prgState.ProgramState;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -32,7 +34,7 @@ class ReadFileStmtTests {
     }
 
     private ProgramState newStateWithIntVar(String varName) {
-        ProgramState state = new ProgramState(new PrintStmt(new ValueExp(new StringValue(""))));
+        ProgramState state = new ProgramState(1, new PrintStmt(new ValueExp(new StringValue(""))));
         state.getSymTable().add(varName, new IntValue(0));
         return state;
     }
@@ -43,9 +45,9 @@ class ReadFileStmtTests {
         ProgramState state = newStateWithIntVar("x");
         new OpenRFileStmt(new ValueExp(new StringValue(file.toString()))).execute(state);
 
-        ProgramState result = new ReadFileStmt(new ValueExp(new StringValue(file.toString())), "x").execute(state);
+        Optional<ProgramState> result = new ReadFileStmt(new ValueExp(new StringValue(file.toString())), "x").execute(state);
 
-        assertSame(state, result);
+        assertTrue(result.isEmpty());
         assertEquals(42, ((IntValue) state.getSymTable().get("x")).val());
     }
 
@@ -77,7 +79,7 @@ class ReadFileStmtTests {
     @Test
     void testReadIntoUndeclaredVariableThrows() throws MyException {
         Path file = writeFile("numbers.txt", "42\n");
-        ProgramState state = new ProgramState(new PrintStmt(new ValueExp(new StringValue(""))));
+        ProgramState state = new ProgramState(1, new PrintStmt(new ValueExp(new StringValue(""))));
         new OpenRFileStmt(new ValueExp(new StringValue(file.toString()))).execute(state);
 
         ReadFileStmt readStmt = new ReadFileStmt(new ValueExp(new StringValue(file.toString())), "missing");
@@ -87,7 +89,7 @@ class ReadFileStmtTests {
     @Test
     void testReadIntoNonIntegerVariableThrows() throws MyException {
         Path file = writeFile("numbers.txt", "42\n");
-        ProgramState state = new ProgramState(new PrintStmt(new ValueExp(new StringValue(""))));
+        ProgramState state = new ProgramState(1, new PrintStmt(new ValueExp(new StringValue(""))));
         state.getSymTable().add("s", new StringValue(""));
         new OpenRFileStmt(new ValueExp(new StringValue(file.toString()))).execute(state);
 

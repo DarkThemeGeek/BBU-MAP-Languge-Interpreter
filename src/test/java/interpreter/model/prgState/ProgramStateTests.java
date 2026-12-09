@@ -62,7 +62,7 @@ class ProgramStateTests {
     @Test
     void testToLogStringListsOpenFilesInFileTable() throws MyException {
         Path file = writeFile("input.txt", "42\n");
-        ProgramState state = new ProgramState(new PrintStmt(new ValueExp(new StringValue(""))));
+        ProgramState state = new ProgramState(1, new PrintStmt(new ValueExp(new StringValue(""))));
         new OpenRFileStmt(new ValueExp(new StringValue(file.toString()))).execute(state);
 
         String log = state.toLogString();
