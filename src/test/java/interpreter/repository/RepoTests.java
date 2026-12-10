@@ -10,6 +10,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -34,9 +35,10 @@ class RepoTests {
     @Test
     void testLogProgramStateExecWritesFourSectionsInOrder() throws MyException {
         Path logFile = tempDir.resolve("log.txt");
-        Repo repo = new Repo(ProgramState.of(Example.ex1), logFile.toString());
+        ProgramState state = ProgramState.of(Example.ex1);
+        Repo repo = new Repo(List.of(state), logFile.toString());
 
-        repo.logProgramStateExec();
+        repo.logProgramStateExec(state);
 
         assertTrue(Files.exists(logFile));
         String log;
@@ -51,10 +53,11 @@ class RepoTests {
     @Test
     void testLogProgramStateExecAppends() throws MyException {
         Path logFile = tempDir.resolve("log.txt");
-        Repo repo = new Repo(ProgramState.of(Example.ex1), logFile.toString());
+        ProgramState state = ProgramState.of(Example.ex1);
+        Repo repo = new Repo(List.of(state), logFile.toString());
 
-        repo.logProgramStateExec();
-        repo.logProgramStateExec();
+        repo.logProgramStateExec(state);
+        repo.logProgramStateExec(state);
 
         String log;
         try {
@@ -69,24 +72,24 @@ class RepoTests {
     @Test
     void testLogProgramStateExecToInvalidPathThrowsRepoException() {
         Path invalidPath = tempDir.resolve("missing-dir").resolve("log.txt");
-        Repo repo = new Repo(ProgramState.of(Example.ex1), invalidPath.toString());
+        Repo repo = new Repo(List.of(ProgramState.of(Example.ex1)), invalidPath.toString());
 
-        assertThrows(RepoException.class, repo::logProgramStateExec);
+        assertThrows(RepoException.class, () -> repo.logProgramStateExec(ProgramState.of(Example.ex1)));
     }
 
     @Test
     void testGetProgramStateReturnsCurrentState() {
         ProgramState state = ProgramState.of(Example.ex1);
-        Repo repo = new Repo(state, tempDir.resolve("log.txt").toString());
-        assertSame(state, repo.getProgramState());
+        Repo repo = new Repo(List.of(state), tempDir.resolve("log.txt").toString());
+        assertSame(state, repo.getProgramState(state.getId()));
     }
 
     @Test
     void testLoadProgramReplacesCurrentState() {
-        Repo repo = new Repo(ProgramState.of(Example.ex1), tempDir.resolve("log.txt").toString());
+        Repo repo = new Repo(List.of(ProgramState.of(Example.ex1)), tempDir.resolve("log.txt").toString());
         repo.loadProgram(Example.ex5);
 
-        ProgramState state = repo.getProgramState();
+        ProgramState state = repo.getProgramList().get(0);
         assertNotNull(state);
         assertEquals(Example.ex5.toString(), state.getExeStack().toList().get(0).toString());
     }

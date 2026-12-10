@@ -21,6 +21,8 @@ import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import interpreter.exceptions.MyException;
 
@@ -110,8 +112,8 @@ class AssignStmtTests {
         declStmt.execute(state);
         
         AssignStmt assignStmt = new AssignStmt("x", new ValueExp(new IntValue(42)));
-        ProgramState result = assignStmt.execute(state);
-        assertNotNull(result);
+        Optional<ProgramState> result = assignStmt.execute(state);
+        assertTrue(result.isEmpty());
         assertEquals(42, ((IntValue) symTable.get("x")).val());
     }
 

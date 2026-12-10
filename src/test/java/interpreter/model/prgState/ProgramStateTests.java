@@ -2,6 +2,7 @@ package interpreter.model.prgState;
 
 import interpreter.exceptions.FileException;
 import interpreter.exceptions.MyException;
+import interpreter.exceptions.StmtException;
 import interpreter.model.exp.ValueExp;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.stmt.OpenRFileStmt;
@@ -79,5 +80,36 @@ class ProgramStateTests {
         assertTrue(state.getOut().isEmpty());
         assertTrue(state.getFileTable().isEmpty());
         assertTrue(state.getHeap().getContent().isEmpty());
+    }
+
+    @Test
+    void testProgramStateIdsAreDistinct() {
+        ProgramState s1 = ProgramState.of(Example.ex1);
+        ProgramState s2 = ProgramState.of(Example.ex2);
+        ProgramState s3 = ProgramState.of(Example.ex3);
+
+        assertNotEquals(s1.getId(), s2.getId());
+        assertNotEquals(s1.getId(), s3.getId());
+        assertNotEquals(s2.getId(), s3.getId());
+    }
+
+    @Test
+    void testIsNotCompleted() throws MyException {
+        ProgramState state = ProgramState.of(Example.ex1);
+        assertTrue(state.isNotCompleted());
+
+        while (state.isNotCompleted())
+            state.oneStep();
+
+        assertFalse(state.isNotCompleted());
+    }
+
+    @Test
+    void testOneStepOnEmptyStackThrows() throws MyException {
+        ProgramState state = ProgramState.of(Example.ex1);
+        while (state.isNotCompleted())
+            state.oneStep();
+
+        assertThrows(StmtException.class, state::oneStep);
     }
 }

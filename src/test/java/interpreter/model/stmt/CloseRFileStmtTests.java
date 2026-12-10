@@ -8,6 +8,8 @@ import interpreter.model.prgState.ProgramState;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
@@ -31,7 +33,7 @@ class CloseRFileStmtTests {
     }
 
     private ProgramState newStateWithIntVar(String varName) {
-        ProgramState state = new ProgramState(new PrintStmt(new ValueExp(new StringValue(""))));
+        ProgramState state = new ProgramState(1, new PrintStmt(new ValueExp(new StringValue(""))));
         state.getSymTable().add(varName, new IntValue(0));
         return state;
     }
@@ -42,9 +44,9 @@ class CloseRFileStmtTests {
         ProgramState state = newStateWithIntVar("x");
         new OpenRFileStmt(new ValueExp(new StringValue(file.toString()))).execute(state);
 
-        ProgramState result = new CloseRFileStmt(new ValueExp(new StringValue(file.toString()))).execute(state);
+        Optional<ProgramState> result = new CloseRFileStmt(new ValueExp(new StringValue(file.toString()))).execute(state);
 
-        assertSame(state, result);
+        assertTrue(result.isEmpty());
         // the reader stays in the file table, but it must no longer be usable
         assertThrows(FileException.class,
                 () -> new ReadFileStmt(new ValueExp(new StringValue(file.toString())), "x").execute(state));

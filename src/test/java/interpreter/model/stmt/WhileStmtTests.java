@@ -49,7 +49,7 @@ class WhileStmtTests {
     }
 
     @Test
-    void testWhileExecutesWithController() throws MyException {
+    void testWhileExecutesWithController() throws MyException, InterruptedException {
         // int v; v=2; while(v>0) { print(v); v=v-1 }
         IStmt program = new CompStmt(new VariableDeclarationStmt("v", new IntType()),
                 new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(2))),
@@ -64,7 +64,7 @@ class WhileStmtTests {
         controller.LoadProgram(program);
         controller.allStep();
 
-        ProgramState state = controller.getRepo().getProgramState();
+        ProgramState state = controller.getRepo().getProgramList().get(0);
         assertEquals(2, state.getOut().size());
         assertEquals(2, ((IntValue) state.getOut().get(0)).val());
         assertEquals(1, ((IntValue) state.getOut().get(1)).val());

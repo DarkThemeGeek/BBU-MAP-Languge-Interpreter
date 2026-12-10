@@ -21,6 +21,8 @@ import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import interpreter.exceptions.MyException;
 
@@ -75,8 +77,8 @@ class IfStmtTests {
         ProgramState state = new ProgramState(symTable, exeStack, out, new PrintStmt(new ValueExp(new IntValue(0))), new MyDictionary<StringValue, BufferedReader>(), new MyHeap());
         
         IfStmt ifStmt = new IfStmt(new ValueExp(new BoolValue(true)), new PrintStmt(new ValueExp(new IntValue(1))), new PrintStmt(new ValueExp(new IntValue(2))));
-        ProgramState result = ifStmt.execute(state);
-        assertNotNull(result);
+        Optional<ProgramState> result = ifStmt.execute(state);
+        assertTrue(result.isEmpty());
     }
 
     @Test
@@ -88,8 +90,8 @@ class IfStmtTests {
         ProgramState state = new ProgramState(symTable, exeStack, out, new PrintStmt(new ValueExp(new IntValue(0))), new MyDictionary<StringValue, BufferedReader>(), new MyHeap());
         
         IfStmt ifStmt = new IfStmt(new ValueExp(new BoolValue(false)), new PrintStmt(new ValueExp(new IntValue(1))), new PrintStmt(new ValueExp(new IntValue(2))));
-        ProgramState result = ifStmt.execute(state);
-        assertNotNull(result);
+        Optional<ProgramState> result = ifStmt.execute(state);
+        assertTrue(result.isEmpty());
     }
 
     @Test

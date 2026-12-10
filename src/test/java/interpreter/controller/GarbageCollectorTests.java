@@ -46,4 +46,23 @@ class GarbageCollectorTests {
         assertEquals(Set.of(1, 2), GarbageCollector.reachableAddresses(Set.of(1), heap));
         assertEquals(Set.of(1, 2), GarbageCollector.safeGarbageCollector(Set.of(1), heap).keySet());
     }
+
+    @Test
+    void locationReachableOnlyFromChildSymTableIsKept() {
+        // the parent has no references, only the forked child points at address 1
+        Set<Integer> parentRoots = GarbageCollector.getAddrFromSymTable(
+                java.util.List.of(new IntValue(7)));
+        Set<Integer> childRoots = GarbageCollector.getAddrFromSymTable(
+                java.util.List.of(new RefValue(1, new IntType())));
+
+        Set<Integer> allRoots = new java.util.HashSet<>(parentRoots);
+        allRoots.addAll(childRoots);
+
+        Map<Integer, IValue> heap = Map.of(
+                1, new RefValue(2, new IntType()),
+                2, new IntValue(5),
+                3, new IntValue(99));
+
+        assertEquals(Set.of(1, 2), GarbageCollector.safeGarbageCollector(allRoots, heap).keySet());
+    }
 }
