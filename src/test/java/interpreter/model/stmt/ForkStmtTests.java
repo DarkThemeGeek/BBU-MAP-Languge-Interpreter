@@ -26,7 +26,9 @@ class ForkStmtTests {
         assertEquals(10, ((IntValue) child.getSymTable().get("v")).val());
 
         child.getSymTable().add("onlyInChild", new IntValue(2));
+        child.getSymTable().add("v", new IntValue(99));
         assertFalse(parent.getSymTable().containsKey("onlyInChild"));
+        assertEquals(10, ((IntValue) parent.getSymTable().get("v")).val());
     }
 
     @Test
